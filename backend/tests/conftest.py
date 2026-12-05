@@ -5,6 +5,9 @@ import os
 os.environ["DATABASE_URL"] = "postgresql://user:pass@127.0.0.1:1/test_db"
 os.environ["GEMINI_API_KEY"] = ""
 
+import json  # noqa: E402
+
+import numpy as np  # noqa: E402
 import pytest  # noqa: E402
 from httpx import ASGITransport, AsyncClient  # noqa: E402
 from sqlalchemy import event  # noqa: E402
@@ -13,6 +16,12 @@ from sqlalchemy.pool import StaticPool  # noqa: E402
 
 from app.core.database import Base, get_db  # noqa: E402
 from app.main import app  # noqa: E402
+
+
+def _cosine_distance(a: str, b: str) -> float:
+    """Same result as pgvector's `a <=> b` for vectors stored as '[x,y,...]' text."""
+    va, vb = np.array(json.loads(a)), np.array(json.loads(b))
+    return 1.0 - float(va @ vb) / float(np.linalg.norm(va) * np.linalg.norm(vb))
 
 
 @pytest.fixture
@@ -35,6 +44,8 @@ async def session_factory():
         cursor = dbapi_connection.cursor()
         cursor.execute("PRAGMA foreign_keys=ON")
         cursor.close()
+        # Stand-in for pgvector's `<=>` operator (see services/retriever.py).
+        dbapi_connection.create_function("cosine_distance", 2, _cosine_distance)
 
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)

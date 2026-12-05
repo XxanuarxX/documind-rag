@@ -30,11 +30,44 @@ _TOKEN_RE = re.compile(r"\w+", re.UNICODE)
 # ------------------------------------------------------------------- demo
 
 
+# Function words (Spanish and English, accent-stripped) carry no topical meaning;
+# keeping them would make every Spanish text look similar to every other one.
+_STOPWORDS = frozenset(
+    """
+    a al algo ante cada como con cual cuales cuando de debe debo del desde donde e
+    el ella ellos en entre era es esa ese eso esta estan estas este esto estos fue
+    ha hace hacer hago han hasta hay he la las le les lo los mas me mi mis muy no
+    nos o para pero por porque puede puedo que quien se ser si sin sobre son su sus
+    tambien te tiene tengo tu u un una unas uno unos y ya
+    about an and are as at be by can do does for from has have how i if in into is
+    it its my not of on or that the their this to was we were what when where which
+    who why with you your
+    """.split()
+)
+
+
 def _tokenize(text: str) -> list[str]:
     # Lowercase and strip accents so "configuración" matches "configuracion".
     decomposed = unicodedata.normalize("NFKD", text.lower())
     stripped = "".join(ch for ch in decomposed if not unicodedata.combining(ch))
-    return _TOKEN_RE.findall(stripped)
+    return [
+        _stem(token) for token in _TOKEN_RE.findall(stripped) if token not in _STOPWORDS
+    ]
+
+
+def _stem(token: str) -> str:
+    """Crude stemmer: drop a plural "s" and keep a 5-character prefix.
+
+    Enough for "configuro" / "configurar" / "configuración" to match each other.
+    """
+    if len(token) > 3 and token.endswith("s"):
+        token = token[:-1]
+    return token[:5]
+
+
+def content_tokens(text: str) -> set[str]:
+    """Meaningful (non-stopword) normalized tokens of ``text``."""
+    return set(_tokenize(text))
 
 
 def _hash_feature(feature: str, dim: int) -> tuple[int, float]:
@@ -74,7 +107,7 @@ def demo_embedding(text: str, dim: int | None = None) -> list[float]:
 _client = None
 
 
-def _get_client():
+def get_client():
     global _client
     if _client is None:
         from google import genai
@@ -93,7 +126,7 @@ async def _gemini_embeddings(texts: list[str], task_type: TaskType) -> list[list
     for offset in range(0, len(texts), GEMINI_BATCH_SIZE):
         batch = texts[offset : offset + GEMINI_BATCH_SIZE]
         try:
-            response = await _get_client().aio.models.embed_content(
+            response = await get_client().aio.models.embed_content(
                 model=settings.EMBEDDING_MODEL, contents=batch, config=config
             )
         except Exception as exc:  # noqa: BLE001 - network, auth and quota errors

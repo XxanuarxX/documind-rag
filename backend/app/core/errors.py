@@ -35,3 +35,9 @@ class EmbeddingError(DocuMindError):
     """The embedding provider failed or returned an unexpected payload."""
 
     status_code = 502
+
+
+class GenerationError(DocuMindError):
+    """The generative model failed or returned an empty answer."""
+
+    status_code = 502

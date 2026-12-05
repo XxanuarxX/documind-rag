@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     CORS_ORIGINS: str = "http://localhost:3000"
     EMBEDDING_DIM: int = 768
     EMBEDDING_MODEL: str = "gemini-embedding-001"
+    GENERATION_MODEL: str = "gemini-3.8-flash"
+    # Retrieved chunks below this cosine similarity are discarded (0 disables it).
+    MIN_SIMILARITY: float = 0.0
     # Chunking, measured in characters.
     CHUNK_SIZE: int = 1000
     CHUNK_OVERLAP: int = 150

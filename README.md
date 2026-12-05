@@ -66,7 +66,8 @@ Si `GEMINI_API_KEY` está vacía, el sistema no falla: usa embeddings determinis
 
 - [x] **Fase 1:** estructura del monorepo, backend base y conexión async con pgvector en Neon.
 - [x] **Fase 2:** ingesta de documentos (PDF/Markdown), chunking con solapamiento, embeddings (Gemini o Modo Demo) y endpoints CRUD.
-- [ ] Fases siguientes: búsqueda vectorial, generación RAG y frontend.
+- [x] **Fase 3:** búsqueda semántica con pgvector (coseno) y consultas RAG con citas exactas.
+- [ ] Fases siguientes: frontend y despliegue.
 
 ## API (v1)
 
@@ -77,5 +78,16 @@ Si `GEMINI_API_KEY` está vacía, el sistema no falla: usa embeddings determinis
 | `GET` | `/api/v1/documents` | Lista los documentos indexados |
 | `GET` | `/api/v1/documents/{id}` | Detalle del documento con sus chunks |
 | `DELETE` | `/api/v1/documents/{id}` | Elimina el documento y sus chunks |
+| `POST` | `/api/v1/query` | Pregunta sobre los documentos; devuelve respuesta y citas |
+
+### Consultas (`POST /api/v1/query`)
+
+Cuerpo JSON: `question` (obligatoria), `top_k` (1–15, por defecto 5) y `document_ids` (opcional, limita la búsqueda a esos documentos).
+
+```powershell
+curl.exe -X POST http://localhost:8000/api/v1/query -H "Content-Type: application/json" -d '{\"question\": \"Como configuro la base de datos?\", \"top_k\": 3}'
+```
+
+La respuesta incluye `answer`, `citations` (archivo, sección, página, extracto y similitud), `ai_mode` y `chunks_retrieved`. La cita `[n]` de la respuesta corresponde al elemento `n` de `citations`. Si no hay documentos indexados o ningún fragmento es relevante, responde `200` con un mensaje que lo indica y `citations` vacío.
 
 Tests (no requieren conexión a Neon): `.\venv\Scripts\python.exe -m pytest -q`
