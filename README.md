@@ -16,7 +16,10 @@ documind-rag/
 │   │   └── main.py          # Aplicación FastAPI
 │   ├── scripts/init_db.py   # Crea la extensión pgvector y las tablas
 │   └── tests/
-└── frontend/                # Next.js 15 (fases posteriores)
+└── frontend/                # Next.js 15 (App Router) + TypeScript + Tailwind CSS
+    ├── app/                 # Layout, estilos y página principal
+    ├── components/          # Estado, panel de documentos, chat y citas
+    └── lib/api.ts           # Cliente tipado de la API
 ```
 
 Flujo RAG: **ingesta** (PDF/Markdown → chunks con página y sección) → **embeddings** (768 dimensiones) → **búsqueda vectorial** en pgvector → **respuesta fundamentada** con citas.
@@ -58,6 +61,21 @@ Respuesta esperada:
 {"status": "ok", "database": "connected", "pgvector_enabled": true, "ai_mode": "demo"}
 ```
 
+## Puesta en marcha del frontend (Windows PowerShell)
+
+Requiere Node.js 18.18 o superior y el backend en ejecución en el puerto 8000.
+
+```powershell
+cd frontend
+npm install
+Copy-Item .env.example .env.local   # opcional: solo si el backend no está en http://localhost:8000/api/v1
+npm run dev
+```
+
+Abre <http://localhost:3000>. El backend solo acepta peticiones de los orígenes de `CORS_ORIGINS` (por defecto `http://localhost:3000`), así que usa ese puerto o añade el tuyo en `backend/.env`.
+
+Compilación de producción: `npm run build` y luego `npm run start`.
+
 ## Modo Demo
 
 Si `GEMINI_API_KEY` está vacía, el sistema no falla: usa embeddings deterministas (768 dimensiones) y respuestas extractivas con citas, indicando `"mode": "demo"`.
@@ -67,7 +85,8 @@ Si `GEMINI_API_KEY` está vacía, el sistema no falla: usa embeddings determinis
 - [x] **Fase 1:** estructura del monorepo, backend base y conexión async con pgvector en Neon.
 - [x] **Fase 2:** ingesta de documentos (PDF/Markdown), chunking con solapamiento, embeddings (Gemini o Modo Demo) y endpoints CRUD.
 - [x] **Fase 3:** búsqueda semántica con pgvector (coseno) y consultas RAG con citas exactas.
-- [ ] Fases siguientes: frontend y despliegue.
+- [x] **Fase 4:** interfaz web (estado del backend, gestión de documentos y chat RAG con citas).
+- [ ] Fases siguientes: despliegue en Render y Vercel.
 
 ## API (v1)
 
