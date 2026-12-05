@@ -65,4 +65,17 @@ Si `GEMINI_API_KEY` está vacía, el sistema no falla: usa embeddings determinis
 ## Estado del proyecto
 
 - [x] **Fase 1:** estructura del monorepo, backend base y conexión async con pgvector en Neon.
-- [ ] Fases siguientes: ingesta, embeddings, búsqueda, generación RAG y frontend.
+- [x] **Fase 2:** ingesta de documentos (PDF/Markdown), chunking con solapamiento, embeddings (Gemini o Modo Demo) y endpoints CRUD.
+- [ ] Fases siguientes: búsqueda vectorial, generación RAG y frontend.
+
+## API (v1)
+
+| Método | Ruta | Descripción |
+|--------|------|-------------|
+| `GET` | `/api/v1/health` | Estado de la base de datos, pgvector y modo de IA |
+| `POST` | `/api/v1/documents/upload` | Sube e indexa un `.pdf` o `.md` (campo multipart `file`) |
+| `GET` | `/api/v1/documents` | Lista los documentos indexados |
+| `GET` | `/api/v1/documents/{id}` | Detalle del documento con sus chunks |
+| `DELETE` | `/api/v1/documents/{id}` | Elimina el documento y sus chunks |
+
+Tests (no requieren conexión a Neon): `.\venv\Scripts\python.exe -m pytest -q`

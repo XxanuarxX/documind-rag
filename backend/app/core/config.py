@@ -20,6 +20,11 @@ class Settings(BaseSettings):
     # Comma-separated list of allowed origins.
     CORS_ORIGINS: str = "http://localhost:3000"
     EMBEDDING_DIM: int = 768
+    EMBEDDING_MODEL: str = "gemini-embedding-001"
+    # Chunking, measured in characters.
+    CHUNK_SIZE: int = 1000
+    CHUNK_OVERLAP: int = 150
+    MAX_UPLOAD_MB: int = 20
 
     @property
     def is_demo_mode(self) -> bool:

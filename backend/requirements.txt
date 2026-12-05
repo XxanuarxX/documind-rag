@@ -12,3 +12,5 @@ pytest>=8.3,<10.0
 httpx>=0.27,<1.0
 # FastAPI 0.165 native telemetry breaks with opentelemetry-api 1.46 (get_logger became keyword-only).
 opentelemetry-api>=1.44,<1.46
+# Test-only: in-memory database for endpoint tests (no local DB server needed).
+aiosqlite>=0.20,<1.0
